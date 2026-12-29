@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Загадка</title>
+<meta name="claude:search" content="Одностраничный квест-загадка на чёрном фоне. Игрок по очереди отвечает на вопросы, вводит ключ, решает загадку про Википедию и получает ссылку дальше.">
+<style>
+:root{color-scheme:dark;--bg:#000;--fg:#fff;--dim:#8a8a8a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Georgia,"Times New Roman",serif}
+main{min-height:100%;display:flex;flex-direction:column;justify-content:center;max-width:26rem;margin:0 auto;padding:2rem 1.5rem}
+h1{font-weight:400;font-size:1.75rem;line-height:1.35;margin:0 0 2rem}
+input{width:100%;background:none;border:0;border-bottom:1px solid var(--dim);border-radius:0;color:var(--fg);font:inherit;font-size:1.25rem;padding:.5rem 0}
+input:focus{outline:0;border-bottom:2px solid var(--fg)}
+button,.go{display:inline-block;margin-top:1.5rem;background:var(--fg);color:var(--bg);border:1px solid var(--fg);font:inherit;font-size:1rem;padding:.7rem 1.6rem;cursor:pointer;text-decoration:none}
+button:focus-visible,.go:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+p{color:var(--dim);min-height:1.5em;margin:1rem 0 0}
+.key{font-family:monospace;font-size:1.1rem;user-select:all}
+.end{text-align:center}
+.end h1{font-size:3rem;letter-spacing:.08em}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<form id="quiz" autocomplete="off">
+  <h1 id="q"></h1>
+  <input id="a" aria-labelledby="q" autocapitalize="off" spellcheck="false">
+  <div><button>Проверить</button></div>
+  <p id="msg" role="status"></p>
+  <p class="key" id="hint" hidden></p>
+</form>
+<section class="end" id="end" hidden></section>
+</main>
+<script>
+// Вставьте сюда адрес второго сайта
+const SECOND_SITE = "https://hdjs40411-source.github.io/Jdjdew/";
+
+const steps = [
+  {q:"Сколько дней в неделе?", a:["7","семь"]},
+  {q:"Столица Франции?", a:["париж","paris"]},
+  {q:"Какого цвета трава летом?", a:["зеленый","зеленая","зеленого","green"]},
+  {q:"Введите ключ", a:["7jiwef831ss"]},
+  {q:"Найдите год основания Википедии.", a:["2001"]}
+];
+const $ = id => document.getElementById(id);
+const norm = s => s.trim().toLowerCase().replace(/ё/g,"е");
+let i = 0;
+
+function show(){
+  $("q").textContent = steps[i].q;
+  $("a").value = "";
+  $("msg").textContent = "";
+  $("hint").hidden = !steps[i].hint;
+  $("hint").textContent = steps[i].hint || "";
+}
+
+function finish(){
+  $("quiz").hidden = true;
+  const end = $("end");
+  end.innerHTML = "<h1>ПЕРЕЙДИ</h1>";
+  const link = document.createElement("a");
+  link.className = "go";
+  link.textContent = "Второй сайт";
+  if (SECOND_SITE) link.href = SECOND_SITE;
+  end.append(link);
+  if (!SECOND_SITE) end.insertAdjacentHTML("beforeend","<p>Адрес второго сайта пока не добавлен.</p>");
+  end.hidden = false;
+}
+
+$("quiz").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!steps[i].a.includes(norm($("a").value))) {
+    $("msg").textContent = "Неверно. Попробуйте ещё раз.";
+    $("a").select();
+    return;
+  }
+  i++;
+  if (i === steps.length) return finish();
+  show();
+  $("a").focus();
+});
+show();
+</script>
+</body>
+</html>
